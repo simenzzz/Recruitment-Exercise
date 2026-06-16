@@ -1,0 +1,17 @@
+node_modules/
+.env
+.env.*
+!.env.example
+
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*:Zone.Identifier
+
+coverage/
+.nyc_output/
+
+output/*.json
+!output/.gitkeep
+!output/records.json

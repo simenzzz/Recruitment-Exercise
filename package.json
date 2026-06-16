@@ -1,0 +1,10 @@
+{
+  "name": "arcvault-triage",
+  "version": "0.1.0",
+  "description": "Deterministic routing + escalation logic for the ArcVault intake & triage pipeline.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}
