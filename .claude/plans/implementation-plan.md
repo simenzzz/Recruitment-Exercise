@@ -82,14 +82,15 @@ intentionally simple and called out as such in the write-up.
 - **Step 1 Ingestion:** Webhook trigger (auto-start on POST). For the demo, also a manual
   trigger seeded with 20 messages so the run is reproducible.
 - **Step 2 Classification:** dedicated Gemini call returns `category` (Bug Report | Feature
-  Request | Billing Issue | Technical Question | Incident/Outage), `priority` (Low|Medium|High),
-  `confidence` (0–1). temperature=0 for consistency.
+  Request | Billing Issue | Technical Question | Incident/Outage | Out of Scope), `priority`
+  (Low|Medium|High), `confidence` (0–1). temperature=0 for consistency.
 - **Step 3 Enrichment:** a **separate, independent** Gemini call (not chained off Step 2)
   returns `core_issue` (1 sentence), `identifiers` (array: account IDs, invoice #s, error
   codes), `urgency_signal`. Runs in parallel with Step 2 on the same raw message.
 - **Step 4 Routing:** deterministic map — Bug Report/Incident→Engineering,
   Billing Issue→Billing, Feature Request→Product, Technical Question→IT/Security. Low-confidence
-  fallback → Escalation/Triage queue. Logic lives in the tested `src/triage.*` module.
+  or unmappable categories such as `Out of Scope` fall back to the Escalation queue. Logic lives
+  in the tested `src/triage.*` module.
 - **Step 5 Structured output:** assemble final JSON (all fields from 2–4 + 2–3 sentence
   human-readable summary), write manual seeded runs to file, and optionally POST every record
   to Webhook.site when `WEBHOOK_SITE_URL` is set.
@@ -104,12 +105,12 @@ intentionally simple and called out as such in the write-up.
 Extract the deterministic routing + escalation rules into a pure, side-effect-free module
 (`src/triage.js` or `.py`) — input: the LLM classification object; output: `{queue,
 escalated, escalation_reasons[]}`. Unit-tested (TDD, tests first) covering every planted edge
-case (#3 billing delta < $500 → not escalated; #4 low confidence → fallback; #5 outage
-keyword → escalated). The n8n Code node **mirrors** this function inline (n8n Code nodes can't
-import local files without extra config); the module is the authoritative, version-controlled,
-tested source of truth. This separation (fuzzy classification in the LLM, deterministic safety
-rules in tested code) is the headline architecture point — note the n8n/module mirroring
-tradeoff explicitly in the write-up.
+case (#3 billing delta < $500 → not escalated; #5 outage keyword → escalated; out-of-scope
+sentinel → unknown-category escalation). The n8n Code node **mirrors** this function inline
+(n8n Code nodes can't import local files without extra config); the module is the authoritative,
+version-controlled, tested source of truth. This separation (fuzzy classification in the LLM,
+deterministic safety rules in tested code) is the headline architecture point — note the
+n8n/module mirroring tradeoff explicitly in the write-up.
 
 ## Key design decisions to surface in the write-up
 
@@ -129,7 +130,9 @@ tradeoff explicitly in the write-up.
   2. Bulk export → Feature Request, low urgency → Product (clean baseline).
   3. Invoice $1,240 vs $980 = **$260 delta, under the $500 rule** → Billing, does NOT
      auto-escalate (demonstrates the threshold working as designed).
-  4. Okta/SSO "evaluating" → **ambiguous category → low confidence → fallback/escalation**.
+  4. Okta/SSO "evaluating" → originally treated as ambiguous in planning, but the live Gemini
+     run confidently routes it as a Technical Question to IT/Security; this is documented rather
+     than retrofitted in the write-up.
   5. Dashboard down, "multiple users affected" → Incident/Outage, High → **escalates** via
      keyword rule even if model confidence is high.
 - **Accuracy note for the write-up:** of the recommended tools, only n8n (and Ollama) are
@@ -146,8 +149,9 @@ tradeoff explicitly in the write-up.
 
 Separate, focused prompts per LLM call (each independently versioned under `prompts/`):
 
-- **Classification prompt** — role framing, explicit category definitions (to disambiguate
-  #4 Okta/SSO), the exact output schema, a calibrated confidence rubric, one-shot example.
+- **Classification prompt** — role framing, explicit category definitions including
+  `Out of Scope`, disambiguation rules (including #4 Okta/SSO), the exact output schema, a
+  calibrated confidence rubric, one-shot example.
 - **Enrichment prompt** — focused entity-extraction instruction: core issue (1 sentence),
   identifiers array, urgency signal. Its own schema and example.
 - **Summary** — templated (no LLM call): built deterministically in `src/summary.*` from the
@@ -188,10 +192,11 @@ aspireProj/
 
 Plus: screenshots folder + optional Loom link for the demo deliverable.
 
-**Prompt versioning:** each iteration is its own directory (`prompts/v1/`, `prompts/v2/`, …),
-each with `prompt.md` + `rationale.md`. v1 is the initial testing prompt; bump a version only
-when a change is needed, recording the rationale for the change. This gives a clear,
-professional audit trail of prompt evolution that directly feeds deliverable 4.3.
+**Prompt versioning:** each prompt is versioned under `prompts/<step>/v<N>/` (for example,
+`prompts/classification/v1/` and `prompts/enrichment/v1/`), each with `prompt.md` +
+`rationale.md`. Bump a version only when a prompt changes, recording the rationale for the
+change. This gives a clear, professional audit trail of prompt evolution that directly feeds
+deliverable 4.3.
 
 **Note:** the detailed plan lives at the *project-local* `.claude/plans/implementation-plan.md`
 (so it is committed to the repo and visible to the recruiter), not just in the global plans dir.
@@ -205,7 +210,8 @@ professional audit trail of prompt evolution that directly feeds deliverable 4.3
 3. Confirm each record produces a complete record: category, priority, confidence,
    entities, routing destination, escalation flag, human summary.
 4. Verify the planted edge cases behave correctly: #3 does NOT escalate (delta < $500),
-   #4 lands in fallback/escalation (low confidence), #5 escalates (outage keyword).
+   #4 routes confidently to IT/Security as a Technical Question, #5 escalates (outage keyword),
+   and the out-of-scope rows escalate via `unknown_category: Out of Scope`.
 5. Confirm `output/records.json` is written for manual runs; if `WEBHOOK_SITE_URL` is set,
    confirm Webhook.site receives the POSTs.
 6. Capture screenshots of each node's output for the deliverable.
