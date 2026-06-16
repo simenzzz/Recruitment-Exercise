@@ -1,0 +1,396 @@
+[
+  {
+    "id": 1,
+    "channel": "Email",
+    "source": "manual",
+    "message": "Hi, I tried logging in this morning and keep getting a 403 error. My account is arcvault.io/user/jsmith. This started after your update last Tuesday.",
+    "category": "Bug Report",
+    "priority": "Medium",
+    "confidence": 0.95,
+    "core_issue": "The customer is experiencing a 403 error when attempting to log in.",
+    "identifiers": [
+      "403",
+      "arcvault.io/user/jsmith"
+    ],
+    "urgency_signal": "high",
+    "queue": "Engineering",
+    "standard_queue": "Engineering",
+    "escalated": false,
+    "escalation_reasons": [],
+    "summary": "Bug Report (Medium priority) routed to the Engineering queue. Issue: The customer is experiencing a 403 error when attempting to log in. Relevant identifiers: 403, arcvault.io/user/jsmith."
+  },
+  {
+    "id": 2,
+    "channel": "Web Form",
+    "source": "manual",
+    "message": "We'd love to see a bulk export feature for our audit logs. We're a compliance-heavy org and this would save us hours every month.",
+    "category": "Feature Request",
+    "priority": "Low",
+    "confidence": 0.95,
+    "core_issue": "The customer is requesting a bulk export feature for audit logs.",
+    "identifiers": [
+      "bulk export feature",
+      "audit logs"
+    ],
+    "urgency_signal": "medium",
+    "queue": "Product",
+    "standard_queue": "Product",
+    "escalated": false,
+    "escalation_reasons": [],
+    "summary": "Feature Request (Low priority) routed to the Product queue. Issue: The customer is requesting a bulk export feature for audit logs. Relevant identifiers: bulk export feature, audit logs."
+  },
+  {
+    "id": 3,
+    "channel": "Support Portal",
+    "source": "manual",
+    "message": "Invoice #8821 shows a charge of $1,240 but our contract rate is $980/month. Can someone look into this?",
+    "category": "Billing Issue",
+    "priority": "Medium",
+    "confidence": 0.95,
+    "core_issue": "The invoice charge does not match the contract rate.",
+    "identifiers": [
+      "#8821",
+      "$1,240",
+      "$980"
+    ],
+    "urgency_signal": "low",
+    "queue": "Billing",
+    "standard_queue": "Billing",
+    "escalated": false,
+    "escalation_reasons": [],
+    "summary": "Billing Issue (Medium priority) routed to the Billing queue. Issue: The invoice charge does not match the contract rate. Relevant identifiers: #8821, $1,240, $980."
+  },
+  {
+    "id": 4,
+    "channel": "Email",
+    "source": "manual",
+    "message": "I'm not sure if this is the right place to ask, but is there a way to set up SSO with Okta? We're evaluating switching our auth provider.",
+    "category": "Technical Question",
+    "priority": "Low",
+    "confidence": 0.95,
+    "core_issue": "The customer is asking if it is possible to set up SSO with Okta.",
+    "identifiers": [
+      "SSO",
+      "Okta"
+    ],
+    "urgency_signal": "low",
+    "queue": "IT/Security",
+    "standard_queue": "IT/Security",
+    "escalated": false,
+    "escalation_reasons": [],
+    "summary": "Technical Question (Low priority) routed to the IT/Security queue. Issue: The customer is asking if it is possible to set up SSO with Okta. Relevant identifiers: SSO, Okta."
+  },
+  {
+    "id": 5,
+    "channel": "Web Form",
+    "source": "manual",
+    "message": "Your dashboard stopped loading for us around 2pm EST. Checked our end — it's definitely on yours. Multiple users affected.",
+    "category": "Incident/Outage",
+    "priority": "High",
+    "confidence": 0.95,
+    "core_issue": "The customer's dashboard is not loading.",
+    "identifiers": [],
+    "urgency_signal": "high",
+    "queue": "Escalation",
+    "standard_queue": "Engineering",
+    "escalated": true,
+    "escalation_reasons": [
+      "outage_signal: \"Multiple users affected\""
+    ],
+    "summary": "Incident/Outage (High priority) flagged for human review and routed to the Escalation queue. Issue: The customer's dashboard is not loading. Escalation: outage_signal: \"Multiple users affected\"."
+  },
+  {
+    "id": 6,
+    "channel": "Email",
+    "source": "manual",
+    "message": "Login throws a 403 for me — also, while you're at it, could you add a dark mode to the dashboard?",
+    "category": "Bug Report",
+    "priority": "Medium",
+    "confidence": 0.65,
+    "core_issue": "The customer is encountering a login error and has requested a dark mode feature for the dashboard.",
+    "identifiers": [
+      "403",
+      "dark mode",
+      "dashboard"
+    ],
+    "urgency_signal": "high",
+    "queue": "Escalation",
+    "standard_queue": "Engineering",
+    "escalated": true,
+    "escalation_reasons": [
+      "low_confidence: 0.65 < 0.7"
+    ],
+    "summary": "Bug Report (Medium priority) flagged for human review and routed to the Escalation queue. Issue: The customer is encountering a login error and has requested a dark mode feature for the dashboard. Relevant identifiers: 403, dark mode, dashboard. Escalation: low_confidence: 0.65 < 0.7."
+  },
+  {
+    "id": 7,
+    "channel": "Support Portal",
+    "source": "manual",
+    "message": "BUG: your system is broken — you charged my card twice this month and I want a refund.",
+    "category": "Billing Issue",
+    "priority": "Medium",
+    "confidence": 0.95,
+    "core_issue": "The customer was charged twice and is requesting a refund.",
+    "identifiers": [],
+    "urgency_signal": "high",
+    "queue": "Billing",
+    "standard_queue": "Billing",
+    "escalated": false,
+    "escalation_reasons": [],
+    "summary": "Billing Issue (Medium priority) routed to the Billing queue. Issue: The customer was charged twice and is requesting a refund."
+  },
+  {
+    "id": 8,
+    "channel": "Web Form",
+    "source": "manual",
+    "message": "How much does your Enterprise plan cost, and do you offer annual discounts?",
+    "category": "Out of Scope",
+    "priority": "Low",
+    "confidence": 0.95,
+    "core_issue": "The customer is inquiring about the cost of the Enterprise plan and the availability of annual discounts.",
+    "identifiers": [
+      "Enterprise plan"
+    ],
+    "urgency_signal": "low",
+    "queue": "Escalation",
+    "standard_queue": null,
+    "escalated": true,
+    "escalation_reasons": [
+      "unknown_category: Out of Scope"
+    ],
+    "summary": "Out of Scope (Low priority) flagged for human review and routed to the Escalation queue. Issue: The customer is inquiring about the cost of the Enterprise plan and the availability of annual discounts. Relevant identifiers: Enterprise plan. Escalation: unknown_category: Out of Scope."
+  },
+  {
+    "id": 9,
+    "channel": "Email",
+    "source": "manual",
+    "message": "It's frustrating that there's no way to schedule reports — every competitor has this. Can you finally add it?",
+    "category": "Feature Request",
+    "priority": "Low",
+    "confidence": 0.95,
+    "core_issue": "The customer is requesting the ability to schedule reports.",
+    "identifiers": [],
+    "urgency_signal": "medium",
+    "queue": "Product",
+    "standard_queue": "Product",
+    "escalated": false,
+    "escalation_reasons": [],
+    "summary": "Feature Request (Low priority) routed to the Product queue. Issue: The customer is requesting the ability to schedule reports."
+  },
+  {
+    "id": 10,
+    "channel": "Web Form",
+    "source": "manual",
+    "message": "asdkjfh qwop zzzz buy now cheap watches http://spam.example",
+    "category": "Out of Scope",
+    "priority": "Low",
+    "confidence": 0.95,
+    "core_issue": "The message contains no discernible customer problem or request.",
+    "identifiers": [],
+    "urgency_signal": "low",
+    "queue": "Escalation",
+    "standard_queue": null,
+    "escalated": true,
+    "escalation_reasons": [
+      "unknown_category: Out of Scope"
+    ],
+    "summary": "Out of Scope (Low priority) flagged for human review and routed to the Escalation queue. Issue: The message contains no discernible customer problem or request. Escalation: unknown_category: Out of Scope."
+  },
+  {
+    "id": 11,
+    "channel": "Email",
+    "source": "manual",
+    "message": "Bonjour, je n'arrive pas à me connecter à mon compte depuis ce matin. Pouvez-vous m'aider ?",
+    "category": "Bug Report",
+    "priority": "Medium",
+    "confidence": 0.95,
+    "core_issue": "The customer is unable to log in to their account.",
+    "identifiers": [],
+    "urgency_signal": "medium",
+    "queue": "Engineering",
+    "standard_queue": "Engineering",
+    "escalated": false,
+    "escalation_reasons": [],
+    "summary": "Bug Report (Medium priority) routed to the Engineering queue. Issue: The customer is unable to log in to their account."
+  },
+  {
+    "id": 12,
+    "channel": "Support Portal",
+    "source": "manual",
+    "message": "Minor heads-up, no rush: our production instance has been unreachable since midnight and none of our team can get in.",
+    "category": "Incident/Outage",
+    "priority": "High",
+    "confidence": 0.95,
+    "core_issue": "The production instance is unreachable and the team cannot access it.",
+    "identifiers": [
+      "production instance"
+    ],
+    "urgency_signal": "low",
+    "queue": "Engineering",
+    "standard_queue": "Engineering",
+    "escalated": false,
+    "escalation_reasons": [],
+    "summary": "Incident/Outage (High priority) routed to the Engineering queue. Issue: The production instance is unreachable and the team cannot access it. Relevant identifiers: production instance."
+  },
+  {
+    "id": 13,
+    "channel": "Email",
+    "source": "manual",
+    "message": "URGENT!!! EMERGENCY!!! The font color on the login button looks slightly off, please FIX ASAP!!!",
+    "category": "Bug Report",
+    "priority": "Low",
+    "confidence": 0.95,
+    "core_issue": "The font color on the login button is incorrect.",
+    "identifiers": [],
+    "urgency_signal": "high",
+    "queue": "Engineering",
+    "standard_queue": "Engineering",
+    "escalated": false,
+    "escalation_reasons": [],
+    "summary": "Bug Report (Low priority) routed to the Engineering queue. Issue: The font color on the login button is incorrect."
+  },
+  {
+    "id": 14,
+    "channel": "Support Portal",
+    "source": "manual",
+    "message": "You overcharged me $600 this cycle and I'd like a refund processed.",
+    "category": "Billing Issue",
+    "priority": "Medium",
+    "confidence": 0.95,
+    "core_issue": "The customer reports an overcharge and requests a refund.",
+    "identifiers": [
+      "$600"
+    ],
+    "urgency_signal": "medium",
+    "queue": "Escalation",
+    "standard_queue": "Billing",
+    "escalated": true,
+    "escalation_reasons": [
+      "billing_amount_over_500: $600"
+    ],
+    "summary": "Billing Issue (Medium priority) flagged for human review and routed to the Escalation queue. Issue: The customer reports an overcharge and requests a refund. Relevant identifiers: $600. Escalation: billing_amount_over_500: $600."
+  },
+  {
+    "id": 15,
+    "channel": "Support Portal",
+    "source": "manual",
+    "message": "Quick question — is the $980/month plan billed annually or monthly?",
+    "category": "Out of Scope",
+    "priority": "Low",
+    "confidence": 0.95,
+    "core_issue": "The customer is inquiring about the billing frequency of the $980/month plan.",
+    "identifiers": [
+      "$980/month"
+    ],
+    "urgency_signal": "low",
+    "queue": "Escalation",
+    "standard_queue": null,
+    "escalated": true,
+    "escalation_reasons": [
+      "unknown_category: Out of Scope"
+    ],
+    "summary": "Out of Scope (Low priority) flagged for human review and routed to the Escalation queue. Issue: The customer is inquiring about the billing frequency of the $980/month plan. Relevant identifiers: $980/month. Escalation: unknown_category: Out of Scope."
+  },
+  {
+    "id": 16,
+    "channel": "Support Portal",
+    "source": "manual",
+    "message": "I was charged a $49 late fee but I paid on time. Please reverse it.",
+    "category": "Billing Issue",
+    "priority": "Medium",
+    "confidence": 0.95,
+    "core_issue": "The customer was charged a late fee despite paying on time and requests a reversal.",
+    "identifiers": [
+      "$49"
+    ],
+    "urgency_signal": "low",
+    "queue": "Billing",
+    "standard_queue": "Billing",
+    "escalated": false,
+    "escalation_reasons": [],
+    "summary": "Billing Issue (Medium priority) routed to the Billing queue. Issue: The customer was charged a late fee despite paying on time and requests a reversal. Relevant identifiers: $49."
+  },
+  {
+    "id": 17,
+    "channel": "Support Portal",
+    "source": "manual",
+    "message": "Our latest invoice lists $1,200 in licenses, $800 in support, and a surprise $2,000 overage we never agreed to.",
+    "category": "Billing Issue",
+    "priority": "Medium",
+    "confidence": 0.95,
+    "core_issue": "The customer is disputing an unexpected overage charge on their latest invoice.",
+    "identifiers": [
+      "$1,200",
+      "$800",
+      "$2,000"
+    ],
+    "urgency_signal": "medium",
+    "queue": "Escalation",
+    "standard_queue": "Billing",
+    "escalated": true,
+    "escalation_reasons": [
+      "billing_delta_over_500: $1200"
+    ],
+    "summary": "Billing Issue (Medium priority) flagged for human review and routed to the Escalation queue. Issue: The customer is disputing an unexpected overage charge on their latest invoice. Relevant identifiers: $1,200, $800, $2,000. Escalation: billing_delta_over_500: $1200."
+  },
+  {
+    "id": 18,
+    "channel": "Web Form",
+    "source": "manual",
+    "message": "Out of curiosity, what caused the outage you had last week? Writing an internal postmortem.",
+    "category": "Technical Question",
+    "priority": "Low",
+    "confidence": 0.95,
+    "core_issue": "The customer is inquiring about the cause of an outage that occurred last week.",
+    "identifiers": [],
+    "urgency_signal": "low",
+    "queue": "Escalation",
+    "standard_queue": "IT/Security",
+    "escalated": true,
+    "escalation_reasons": [
+      "outage_signal: \"outage\""
+    ],
+    "summary": "Technical Question (Low priority) flagged for human review and routed to the Escalation queue. Issue: The customer is inquiring about the cause of an outage that occurred last week. Escalation: outage_signal: \"outage\"."
+  },
+  {
+    "id": 19,
+    "channel": "Email",
+    "source": "manual",
+    "message": "Our integration webhook stopped firing about an hour ago and events are piling up on our side.",
+    "category": "Bug Report",
+    "priority": "Medium",
+    "confidence": 0.88,
+    "core_issue": "The integration webhook has stopped firing, leading to a backlog of events.",
+    "identifiers": [],
+    "urgency_signal": "high",
+    "queue": "Engineering",
+    "standard_queue": "Engineering",
+    "escalated": false,
+    "escalation_reasons": [],
+    "summary": "Bug Report (Medium priority) routed to the Engineering queue. Issue: The integration webhook has stopped firing, leading to a backlog of events."
+  },
+  {
+    "id": 20,
+    "channel": "Support Portal",
+    "source": "manual",
+    "message": "We were double-billed — $2,000 charged vs our $980 contract — and now the billing portal is down for all users. This is urgent.",
+    "category": "Incident/Outage",
+    "priority": "High",
+    "confidence": 0.65,
+    "core_issue": "The customer reports being double-billed and that the billing portal is currently inaccessible to all users.",
+    "identifiers": [
+      "$2,000",
+      "$980",
+      "billing portal"
+    ],
+    "urgency_signal": "high",
+    "queue": "Escalation",
+    "standard_queue": "Engineering",
+    "escalated": true,
+    "escalation_reasons": [
+      "low_confidence: 0.65 < 0.7",
+      "outage_signal: \"down for all users\""
+    ],
+    "summary": "Incident/Outage (High priority) flagged for human review and routed to the Escalation queue. Issue: The customer reports being double-billed and that the billing portal is currently inaccessible to all users. Relevant identifiers: $2,000, $980, billing portal. Escalation: low_confidence: 0.65 < 0.7; outage_signal: \"down for all users\"."
+  }
+]

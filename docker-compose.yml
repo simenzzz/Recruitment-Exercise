@@ -1,0 +1,36 @@
+# Local n8n for the ArcVault triage pipeline.
+#   docker compose up            -> n8n at http://localhost:5678
+# The Gemini API key is supplied via the GEMINI_API_KEY env var (from a .env file; see README)
+# and injected into the Classify/Enrich nodes as {{ $env.GEMINI_API_KEY }} — no secret is
+# hardcoded in this file or the workflow JSON.
+services:
+  n8n:
+    image: n8nio/n8n:2.25.7 # pinned for reproducibility (n8n 2.x; see N8N_RESTRICT_FILE_ACCESS_TO below)
+    container_name: arcvault-n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=UTC
+      - N8N_RUNNERS_ENABLED=true # silences the task-runner deprecation warning on recent n8n
+      # n8n 2.0 sandboxes the Read/Write Files node to ~/.n8n-files by default; re-allow our
+      # bind-mounted output dir so the workflow can write records.json.
+      # An allowed directory also permits its subdirectories. Semicolon-separated for multiple.
+      - N8N_RESTRICT_FILE_ACCESS_TO=/data/output
+      # n8n 2.0 blocks $env access inside nodes/expressions by DEFAULT (=true). This workflow reads
+      # both GEMINI_API_KEY and WEBHOOK_SITE_URL via {{ $env.* }}, so re-allow it. Without this the
+      # expressions resolve to empty and every Gemini call 401s. Trade-off: $env-readable secrets are
+      # then visible in node execution data (n8n Executions view) — acceptable for a local demo.
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      # Gemini API key, injected into the Classify/Enrich nodes via x-goog-api-key.
+      # Get one free at https://aistudio.google.com/apikey and set it in .env (cp .env.example .env).
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      # Downstream-system simulation: the "POST to Webhook.site" node reads this at runtime.
+      # Get a bin URL from https://webhook.site and supply it via a .env file (cp .env.example .env)
+      # or inline (WEBHOOK_SITE_URL=... docker compose up). The node no-ops if it is unset.
+      - WEBHOOK_SITE_URL=${WEBHOOK_SITE_URL:-}
+    volumes:
+      - n8n_data:/home/node/.n8n # persists n8n state (workflows, credentials) across restarts
+      - ./output:/data/output # workflow writes /data/output/records.json back to the host repo
+
+volumes:
+  n8n_data:
