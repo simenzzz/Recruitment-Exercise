@@ -4,8 +4,6 @@ An AI-powered intake & triage pipeline for a synthetic B2B software company ("Ar
 It ingests unstructured customer requests (email, web form, support portal) and automatically
 **classifies**, **enriches**, **routes**, and (where needed) **escalates** them.
 
-Built for the Valsoft AI Engineer take-home assessment.
-
 ## How it works
 
 ```

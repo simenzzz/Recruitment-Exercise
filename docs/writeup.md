@@ -138,7 +138,7 @@ when the model is unsure). This is honest about a real weakness in the lean demo
 and pre-sales to the same `Escalation` queue as a live incident is a simplification. How a
 production system handles them is covered next.
 
-## Production Scale
+## Production Scale + Future Work
 
 Beyond reliability/cost/latency (retries + dead-letter on the LLM calls, response caching,
 batching, observability on classification-confidence distribution), the biggest design upgrade
@@ -210,12 +210,10 @@ file eliminates two vectors by construction — **path traversal** (there is no 
 output path) and **unbounded disk-growth / inode-exhaustion** (no fresh file per request) — leaving
 the deferred ingress rate-limit/auth as the remaining cost-abuse control on the endpoint.
 
-## Phase 2 (with another week)
-
 A **feedback loop** is the highest-leverage addition: agents re-tag mis-routed tickets, those
 corrections become eval/training data, and the `Other`/escalation bucket is mined periodically
 to discover new first-class intents (e.g. if pre-sales volume grows, "Sales" graduates from
-`Other` to its own category + queue).
+`Other` to its own category + queue)
 
 ## AI Collaboration
 
@@ -276,11 +274,3 @@ where I directed, corrected, or extended the AI's suggestions rather than accept
   stores only the reference, never the secret; the accepted trade-off is that an `$env` value is
   readable in the Executions view (vs. the masked credential store) — fine for a local,
   single-developer demo.
-
-- **What the AI got wrong: assumed `$env` is readable in n8n by default.** The AI wired env-based
-  config (`WEBHOOK_SITE_URL`, then the Gemini key) as `{{ $env.* }}` without accounting for n8n
-  2.0's `N8N_BLOCK_ENV_ACCESS_IN_NODE`, which **defaults to `true`** — silently resolving those
-  expressions to empty, so every Gemini call would have 401'd at runtime on the pinned
-  `n8nio/n8n:2.25.7`. A review pass plus the n8n docs caught it before a live run; the fix is an
-  explicit `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` in `docker-compose.yml`. Lesson: verify runtime
-  assumptions against the pinned image, not the model's training-era defaults.
