@@ -1,0 +1,207 @@
+{
+  "_README": "Synthetic ArcVault intake dataset. Expands the assessment's 5 planted samples (#1-#5) with curated edge cases (#6-#20) spanning all 3 channels (Email, Web Form, Support Portal) and 6 categories, including Out of Scope. Each row carries: (a) `classification` + `enrichment` = simulated upstream LLM outputs, which also serve as ground-truth labels for the deferred LLM evals; (b) `expected` = the DETERMINISTIC triage result (escalated/queue/escalation_reasons), asserted by src/triage.test.js now. The `classification.confidence` value is a plausible simulated model confidence used to exercise the low-confidence escalation path. `stresses` documents which edge case each row probes; rows tagged `documented-limitation` deliberately do NOT escalate to demonstrate a known, intentional gap in the narrow deterministic rules (see docs/writeup.md). OUT-OF-SCOPE rows carry `expected_abstention: true`: these messages fit none of the 5 support categories, so `classification.category` is `Out of Scope`, which the live prompt/schema can emit. Because `Out of Scope` is intentionally absent from the deterministic routing table, triage escalates it via `unknown_category: Out of Scope` and, when applicable, `low_confidence`. See docs/writeup.md for how a production system would gate spam and route out-of-scope (e.g. pre-sales) traffic.",
+  "messages": [
+    {
+      "id": 1,
+      "channel": "Email",
+      "raw_message": "Hi, I tried logging in this morning and keep getting a 403 error. My account is arcvault.io/user/jsmith. This started after your update last Tuesday.",
+      "stresses": "Planted sample #1 — clean bug report with an error code + account identifier in a URL.",
+      "tags": ["planted-sample", "happy-path"],
+      "classification": { "category": "Bug Report", "priority": "Medium", "confidence": 0.9 },
+      "enrichment": { "identifiers": ["403", "jsmith"], "urgency_signal": "medium" },
+      "expected": { "escalated": false, "queue": "Engineering", "escalation_reasons": [] }
+    },
+    {
+      "id": 2,
+      "channel": "Web Form",
+      "raw_message": "We'd love to see a bulk export feature for our audit logs. We're a compliance-heavy org and this would save us hours every month.",
+      "stresses": "Planted sample #2 — clean feature request, low urgency.",
+      "tags": ["planted-sample", "happy-path"],
+      "classification": { "category": "Feature Request", "priority": "Low", "confidence": 0.95 },
+      "enrichment": { "identifiers": [], "urgency_signal": "low" },
+      "expected": { "escalated": false, "queue": "Product", "escalation_reasons": [] }
+    },
+    {
+      "id": 3,
+      "channel": "Support Portal",
+      "raw_message": "Invoice #8821 shows a charge of $1,240 but our contract rate is $980/month. Can someone look into this?",
+      "stresses": "Planted sample #3 — two amounts, delta $260 (< $500) → billing rule does NOT escalate (rule working as designed).",
+      "tags": ["planted-sample", "billing-delta", "boundary"],
+      "classification": { "category": "Billing Issue", "priority": "Medium", "confidence": 0.9 },
+      "enrichment": { "identifiers": ["#8821", "$1,240", "$980"], "urgency_signal": "low" },
+      "expected": { "escalated": false, "queue": "Billing", "escalation_reasons": [] }
+    },
+    {
+      "id": 4,
+      "channel": "Email",
+      "raw_message": "I'm not sure if this is the right place to ask, but is there a way to set up SSO with Okta? We're evaluating switching our auth provider.",
+      "stresses": "Planted sample #4 — ambiguous category → low confidence → fallback to Escalation.",
+      "tags": ["planted-sample", "low-confidence", "ambiguous"],
+      "classification": { "category": "Technical Question", "priority": "Low", "confidence": 0.55 },
+      "enrichment": { "identifiers": ["Okta"], "urgency_signal": "low" },
+      "expected": { "escalated": true, "queue": "Escalation", "escalation_reasons": ["low_confidence: 0.55 < 0.7"] }
+    },
+    {
+      "id": 5,
+      "channel": "Web Form",
+      "raw_message": "Your dashboard stopped loading for us around 2pm EST. Checked our end — it's definitely on yours. Multiple users affected.",
+      "stresses": "Planted sample #5 — outage keyword phrase escalates even though model confidence is high.",
+      "tags": ["planted-sample", "outage-signal"],
+      "classification": { "category": "Incident/Outage", "priority": "High", "confidence": 0.9 },
+      "enrichment": { "identifiers": [], "urgency_signal": "high" },
+      "expected": { "escalated": true, "queue": "Escalation", "escalation_reasons": ["outage_signal: \"Multiple users affected\""] }
+    },
+    {
+      "id": 6,
+      "channel": "Email",
+      "raw_message": "Login throws a 403 for me — also, while you're at it, could you add a dark mode to the dashboard?",
+      "stresses": "Multi-intent (bug + feature) → genuine ambiguity → low confidence → escalate.",
+      "tags": ["multi-intent", "low-confidence", "ambiguous"],
+      "classification": { "category": "Bug Report", "priority": "Medium", "confidence": 0.6 },
+      "enrichment": { "identifiers": ["403"], "urgency_signal": "medium" },
+      "expected": { "escalated": true, "queue": "Escalation", "escalation_reasons": ["low_confidence: 0.6 < 0.7"] }
+    },
+    {
+      "id": 7,
+      "channel": "Support Portal",
+      "raw_message": "BUG: your system is broken — you charged my card twice this month and I want a refund.",
+      "stresses": "Customer mislabels it 'BUG' but the content is a billing dispute; classifier must route on content, not the label. No dollar amount → routes to Billing normally.",
+      "tags": ["mislabeled", "content-over-label"],
+      "classification": { "category": "Billing Issue", "priority": "High", "confidence": 0.78 },
+      "enrichment": { "identifiers": [], "urgency_signal": "medium" },
+      "expected": { "escalated": false, "queue": "Billing", "escalation_reasons": [] }
+    },
+    {
+      "id": 8,
+      "channel": "Web Form",
+      "raw_message": "How much does your Enterprise plan cost, and do you offer annual discounts?",
+      "stresses": "Out-of-scope pre-sales question — a legitimate message that fits NONE of the 5 support categories. The live classifier can emit Out of Scope, and triage escalates it via BOTH low_confidence and unknown_category. In production this is a sales lead routed to Sales/CRM, not a support escalation (see docs/writeup.md).",
+      "tags": ["out-of-scope", "pre-sales", "low-confidence", "no-valid-category", "abstention"],
+      "expected_abstention": true,
+      "classification": { "category": "Out of Scope", "priority": "Low", "confidence": 0.45 },
+      "enrichment": { "identifiers": [], "urgency_signal": "low" },
+      "expected": { "escalated": true, "queue": "Escalation", "escalation_reasons": ["low_confidence: 0.45 < 0.7", "unknown_category: Out of Scope"] }
+    },
+    {
+      "id": 9,
+      "channel": "Email",
+      "raw_message": "It's frustrating that there's no way to schedule reports — every competitor has this. Can you finally add it?",
+      "stresses": "Feature request phrased as a complaint (could be misread as a bug) → ambiguity → low confidence → escalate. Exercises Feature Request routing under escalation.",
+      "tags": ["feature-request", "ambiguous", "low-confidence"],
+      "classification": { "category": "Feature Request", "priority": "Low", "confidence": 0.65 },
+      "enrichment": { "identifiers": [], "urgency_signal": "low" },
+      "expected": { "escalated": true, "queue": "Escalation", "escalation_reasons": ["low_confidence: 0.65 < 0.7"] }
+    },
+    {
+      "id": 10,
+      "channel": "Web Form",
+      "raw_message": "asdkjfh qwop zzzz buy now cheap watches http://spam.example",
+      "stresses": "Spam / gibberish — fits none of the 5 support categories. The live classifier can emit Out of Scope, and triage escalates it via BOTH low_confidence and unknown_category. In production a pre-classification spam/abuse gate would quarantine or drop this BEFORE it ever reaches a human queue (see docs/writeup.md).",
+      "tags": ["spam", "gibberish", "out-of-scope", "low-confidence", "no-valid-category", "abstention"],
+      "expected_abstention": true,
+      "classification": { "category": "Out of Scope", "priority": "Low", "confidence": 0.2 },
+      "enrichment": { "identifiers": [], "urgency_signal": "low" },
+      "expected": { "escalated": true, "queue": "Escalation", "escalation_reasons": ["low_confidence: 0.2 < 0.7", "unknown_category: Out of Scope"] }
+    },
+    {
+      "id": 11,
+      "channel": "Email",
+      "raw_message": "Bonjour, je n'arrive pas à me connecter à mon compte depuis ce matin. Pouvez-vous m'aider ?",
+      "stresses": "Non-English message (login failure) → lower model confidence → escalate safely.",
+      "tags": ["non-english", "low-confidence"],
+      "classification": { "category": "Bug Report", "priority": "Medium", "confidence": 0.6 },
+      "enrichment": { "identifiers": [], "urgency_signal": "medium" },
+      "expected": { "escalated": true, "queue": "Escalation", "escalation_reasons": ["low_confidence: 0.6 < 0.7"] }
+    },
+    {
+      "id": 12,
+      "channel": "Support Portal",
+      "raw_message": "Minor heads-up, no rush: our production instance has been unreachable since midnight and none of our team can get in.",
+      "stresses": "DOCUMENTED LIMITATION — a real outage paraphrased ('unreachable', 'none of our team can get in') evades the three exact outage patterns, and calm wording keeps urgency low → does NOT escalate. A regex false-negative the write-up calls out.",
+      "tags": ["paraphrased-outage", "documented-limitation", "false-negative"],
+      "classification": { "category": "Incident/Outage", "priority": "High", "confidence": 0.85 },
+      "enrichment": { "identifiers": [], "urgency_signal": "high" },
+      "expected": { "escalated": false, "queue": "Engineering", "escalation_reasons": [] }
+    },
+    {
+      "id": 13,
+      "channel": "Email",
+      "raw_message": "URGENT!!! EMERGENCY!!! The font color on the login button looks slightly off, please FIX ASAP!!!",
+      "stresses": "Panicked all-caps wording but trivial impact → no rule keys off tone/caps → does NOT escalate (we don't over-escalate on urgency theatrics).",
+      "tags": ["tone-mismatch", "no-over-escalation"],
+      "classification": { "category": "Bug Report", "priority": "Low", "confidence": 0.8 },
+      "enrichment": { "identifiers": [], "urgency_signal": "low" },
+      "expected": { "escalated": false, "queue": "Engineering", "escalation_reasons": [] }
+    },
+    {
+      "id": 14,
+      "channel": "Support Portal",
+      "raw_message": "You overcharged me $600 this cycle and I'd like a refund processed.",
+      "stresses": "AMENDED RULE — a single stated overcharge > $500 (only one amount, so the delta rule wouldn't fire) now escalates via billing_amount_over_500. Fail-safe closure of the gap vs the assessment's literal 'billing error > $500'.",
+      "tags": ["billing-single-amount", "amended-rule", "overcharge"],
+      "classification": { "category": "Billing Issue", "priority": "Medium", "confidence": 0.9 },
+      "enrichment": { "identifiers": ["$600"], "urgency_signal": "medium" },
+      "expected": { "escalated": true, "queue": "Escalation", "escalation_reasons": ["billing_amount_over_500: $600"] }
+    },
+    {
+      "id": 15,
+      "channel": "Support Portal",
+      "raw_message": "Quick question — is the $980/month plan billed annually or monthly?",
+      "stresses": "ACCEPTED TRADEOFF — a benign single large amount ($980) in a Billing Issue also escalates under the amended rule. Documents the deliberate over-escalation (cost of a needless human glance is low).",
+      "tags": ["billing-single-amount", "amended-rule", "over-escalation", "documented-limitation"],
+      "classification": { "category": "Billing Issue", "priority": "Low", "confidence": 0.88 },
+      "enrichment": { "identifiers": ["$980"], "urgency_signal": "low" },
+      "expected": { "escalated": true, "queue": "Escalation", "escalation_reasons": ["billing_amount_over_500: $980"] }
+    },
+    {
+      "id": 16,
+      "channel": "Support Portal",
+      "raw_message": "I was charged a $49 late fee but I paid on time. Please reverse it.",
+      "stresses": "Single billing amount at or under the threshold ($49 ≤ $500) → does NOT escalate. Rule lower boundary.",
+      "tags": ["billing-single-amount", "boundary"],
+      "classification": { "category": "Billing Issue", "priority": "Low", "confidence": 0.9 },
+      "enrichment": { "identifiers": ["$49"], "urgency_signal": "low" },
+      "expected": { "escalated": false, "queue": "Billing", "escalation_reasons": [] }
+    },
+    {
+      "id": 17,
+      "channel": "Support Portal",
+      "raw_message": "Our latest invoice lists $1,200 in licenses, $800 in support, and a surprise $2,000 overage we never agreed to.",
+      "stresses": "Three amounts → delta uses max ($2,000) − min ($800) = $1,200 (> $500) → escalates via billing_delta_over_500.",
+      "tags": ["billing-delta", "multiple-amounts"],
+      "classification": { "category": "Billing Issue", "priority": "High", "confidence": 0.9 },
+      "enrichment": { "identifiers": ["$1,200", "$800", "$2,000"], "urgency_signal": "medium" },
+      "expected": { "escalated": true, "queue": "Escalation", "escalation_reasons": ["billing_delta_over_500: $1200"] }
+    },
+    {
+      "id": 18,
+      "channel": "Web Form",
+      "raw_message": "Out of curiosity, what caused the outage you had last week? Writing an internal postmortem.",
+      "stresses": "DOCUMENTED LIMITATION — the word 'outage' appears in a benign question (not an active incident), so the keyword rule escalates it anyway: a deliberate false-positive of the precision-over-context tradeoff.",
+      "tags": ["outage-signal", "false-positive", "documented-limitation"],
+      "classification": { "category": "Technical Question", "priority": "Low", "confidence": 0.92 },
+      "enrichment": { "identifiers": [], "urgency_signal": "low" },
+      "expected": { "escalated": true, "queue": "Escalation", "escalation_reasons": ["outage_signal: \"outage\""] }
+    },
+    {
+      "id": 19,
+      "channel": "Email",
+      "raw_message": "Our integration webhook stopped firing about an hour ago and events are piling up on our side.",
+      "stresses": "DOCUMENTED LIMITATION — another genuine incident phrased without any of the three outage patterns → does NOT escalate. Reinforces the paraphrased-outage false-negative gap.",
+      "tags": ["paraphrased-outage", "documented-limitation", "false-negative"],
+      "classification": { "category": "Incident/Outage", "priority": "High", "confidence": 0.9 },
+      "enrichment": { "identifiers": [], "urgency_signal": "high" },
+      "expected": { "escalated": false, "queue": "Engineering", "escalation_reasons": [] }
+    },
+    {
+      "id": 20,
+      "channel": "Support Portal",
+      "raw_message": "We were double-billed — $2,000 charged vs our $980 contract — and now the billing portal is down for all users. This is urgent.",
+      "stresses": "Compound case — low confidence AND an outage phrase AND a billing delta > $500 fire together; escalation_reasons must collect all three in contract order (confidence → outage → billing).",
+      "tags": ["compound", "low-confidence", "outage-signal", "billing-delta"],
+      "classification": { "category": "Billing Issue", "priority": "High", "confidence": 0.5 },
+      "enrichment": { "identifiers": ["$2,000", "$980"], "urgency_signal": "high" },
+      "expected": { "escalated": true, "queue": "Escalation", "escalation_reasons": ["low_confidence: 0.5 < 0.7", "outage_signal: \"down for all users\"", "billing_delta_over_500: $1020"] }
+    }
+  ]
+}
